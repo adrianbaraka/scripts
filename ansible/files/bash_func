@@ -1,0 +1,240 @@
+# shellcheck shell=bash
+
+HISTSIZE=10000
+HISTFILESIZE=20000
+HISTCONTROL=ignoreboth:erasedups
+HISTTIMEFORMAT='%F %T '
+shopt -s histappend
+
+# Aliases
+alias ..='cd ..'
+alias c='clear'
+alias chmod='chmod -v'
+alias cp='cp -v'
+alias l='ls -CF'
+alias la='ls -A'
+alias ll='ls -l'
+alias ls='ls --color=auto'
+alias mv='mv -v'
+alias please='sudo'
+alias py='python3'
+alias python='python3'
+alias rm='rm -i'
+alias ~='cd ~'
+alias dir='dir --color=auto'
+alias egrep='egrep --color=auto'
+alias fgrep='fgrep --color=auto'
+alias grep='grep --color=auto'
+alias bat='batcat'
+alias rsync='rsync -v'
+alias hl='rg --passthru'
+
+alias mkdir='mkdir -pv'
+alias ln='ln -v'
+alias df='df -h'
+alias du='du -h'
+alias free='free -h'
+
+alias ports='ss -tulpn'
+alias path='tr ":" "\n" <<< "$PATH"'
+
+alias sc='sudo systemctl'
+alias jc='sudo wjournalctl'
+if declare -F _completion_loader >/dev/null; then
+    _completion_loader systemctl
+    _completion_loader journalctl
+    complete -F _systemctl systemctl sc
+    complete -F _journalctl journalctl jc
+fi
+# functions
+
+cdl() {
+    if (($# == 0)); then
+        echo "Usage: cdl <directory>"
+        return 1
+    fi
+
+    cd "$1" || return 1
+    ls
+}
+
+# make a directory and enter it
+mkcd() { mkdir -p "$1" && cd "$1" || return 1; }
+
+#Update and upgrade packages
+update(){
+    sudo apt update && sudo apt upgrade
+}
+
+# if empty will show own ip
+ipinfo() {
+    curl "https://ipinfo.io/$1"
+    echo
+}
+
+# ask before deleting volumes (data). args are everything after "docker".
+# returns 1 if the user declines, 0 otherwise
+_docker_guard() {
+    local arg ans expect what
+    local is_down="" has_volumes="" vols=()
+
+    case "$1" in
+        compose)
+            for arg in "${@:2}"; do
+                case "$arg" in
+                    down)          is_down=1 ;;
+                    -v|--volumes)  has_volumes=1 ;;
+                esac
+            done
+            [[ -n $is_down && -n $has_volumes ]] || return 0
+            what="This deletes the volumes of the compose project in $PWD."
+            expect="${PWD##*/}"
+            ;;
+        volume)
+            case "$2" in
+                rm|remove)
+                    for arg in "${@:3}"; do
+                        [[ $arg == -* ]] || vols+=("$arg")
+                    done
+                    what="This deletes volume(s): ${vols[*]:-<none given>}."
+                    ;;
+                prune)
+                    what="This deletes ALL unused volumes on this host."
+                    ;;
+                *)
+                    return 0
+                    ;;
+            esac
+            expect="$HOSTNAME"
+            ;;
+        system)
+            [[ $2 == prune ]] || return 0
+            for arg in "${@:3}"; do
+                [[ $arg == --volumes ]] && has_volumes=1
+            done
+            [[ -n $has_volumes ]] || return 0
+            what="This prunes unused containers, networks, images AND volumes on this host."
+            expect="$HOSTNAME"
+            ;;
+        *)
+            return 0
+            ;;
+    esac
+
+    if [[ -n $IS_PROD ]]; then
+        read -rp "PROD: $what Type '$expect' to confirm: " ans
+        [[ $ans == "$expect" ]] || { echo "aborted"; return 1; }
+    else
+        read -rp "$what Run 'docker $*'? [y/N] " ans
+        [[ $ans == [yY] ]] || { echo "aborted"; return 1; }
+    fi
+}
+
+docker() {
+    _docker_guard "$@" || return 1
+    command docker "$@"
+}
+
+sudo() {
+    if [[ $1 == docker ]]; then
+        _docker_guard "${@:2}" || return 1
+    fi
+    command sudo "$@"
+}
+
+topmem() {
+    ps -eo pid,user,rss,args --sort=-rss | head -n "$(( ${1:-10} + 1 ))" |
+        numfmt --header --field=3 --from-unit=1024 --to=iec |
+        cut -c1-"${COLUMNS:-120}"
+}
+
+#-----------------------------------------------------------------------------------------
+# bash prompt
+setPrompt() {
+    local exitCode=$?
+    local space envName emoji accent i
+    local gitOut line head oid ahead behind dirty gitMark
+    local red green yellow cyan magenta reset
+
+    PS1=""
+    space=""
+    emoji='👀'
+
+    # colors
+    red='\[\e[38;5;196m\]'
+    yellow='\[\e[93m\]'
+    green='\[\e[92m\]'
+    cyan='\[\e[38;5;38m\]'
+    magenta='\[\e[38;5;201m\]'
+    reset='\[\e[0m\]'
+    accent="$green"
+
+    if [[ -n "$SSH_CONNECTION" ]]; then
+        accent="${yellow}"
+        emoji='🌐'
+    fi
+
+    if [[ -n "$IS_PROD" ]]; then
+        accent="${red}"
+        emoji='⛔'
+    fi
+
+    if ((exitCode != 0)); then
+        PS1+="${red}(${exitCode}) ${reset}"
+        # add a space in the bottom to compensate for this
+        for (( i=0; i<${#exitCode}; i++ )); do
+            space+=" "
+        done
+        # the brackets
+        space+="   "
+    fi
+
+    PS1+="${accent}┌──"
+
+    # Include the virtual environment name if it exists
+    if [[ -n "$VIRTUAL_ENV" ]]; then
+        envName="${VIRTUAL_ENV##*/}"
+        PS1+="${magenta}(${envName}) "
+    fi
+
+    # show the hostname if remote
+    if [[ -n "$SSH_CONNECTION" ]]; then
+        PS1+="${green}(\u@\H)${reset}-${cyan}[\w]${reset} "
+    else
+        PS1+="${green}(\u)${reset}-${cyan}[\w]${reset}"
+    fi
+
+    # Include git branch, dirty star and ahead/behind if a git repo
+    if gitOut=$(GIT_OPTIONAL_LOCKS=0 git status --porcelain=v2 --branch 2>/dev/null); then
+        head="" oid="" ahead=0 behind=0 dirty="" gitMark=""
+
+        while IFS= read -r line; do
+            case "$line" in
+                "# branch.oid "*)  oid="${line#"# branch.oid "}" ;;
+                "# branch.head "*) head="${line#"# branch.head "}" ;;
+                "# branch.ab "*)
+                    read -r _ _ ahead behind <<< "$line"
+                    ahead="${ahead#+}"
+                    behind="${behind#-}"
+                    ;;
+                "#"*) ;;
+                # header lines come first, so any other line means dirty
+                *) dirty=1; break ;;
+            esac
+        done <<< "$gitOut"
+
+        # detached HEAD: show the short commit hash instead
+        [[ $head == "(detached)" ]] && head=":${oid:0:7}"
+
+        [[ -n $dirty ]] && gitMark+="${red}*"
+        ((ahead))       && gitMark+="${yellow}⇡${ahead}"
+        ((behind))      && gitMark+="${yellow}⇣${behind}"
+
+        PS1+="${yellow}(${head}${gitMark}${yellow})${reset}"
+    fi
+
+    PS1+="\n${space}${accent}└─${reset}${emoji} "
+}
+
+PROMPT_DIRTRIM=5
+PROMPT_COMMAND='setPrompt; history -a'

@@ -1,0 +1,6 @@
+[personal]
+; debian-test ansible_host=192.168.122.156 ansible_password=password123
+debian-test ansible_host=192.168.122.156
+
+[production]
+debian-prod ansible_host=192.168.122.177

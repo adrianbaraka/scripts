@@ -1,0 +1,3 @@
+---
+# public ssh key for personal servers
+public_admin_sshkey: "ssh-ed25519 AAAA... lab-key"

@@ -1,0 +1,59 @@
+# shellcheck shell=bash
+
+# Support colors in less [ysap]
+export LESS_TERMCAP_mb=$'\e[1;31m'
+export LESS_TERMCAP_md=$'\e[1;31m'
+export LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_se=$'\e[0m'
+export LESS_TERMCAP_so=$'\e[1;33;44m'
+export LESS_TERMCAP_ue=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[4;1;32m'
+export LESS_TERMCAP_mr=$'\e[7m'
+export LESS_TERMCAP_mh=$'\e[2m'
+export LESS_TERMCAP_ZN=$'\e[74m'
+export LESS_TERMCAP_ZV=$'\e[75m'
+export LESS_TERMCAP_ZO=$'\e[73m'
+export LESS_TERMCAP_ZW=$'\e[75m'
+
+
+# Print all 256 colors
+colors() {
+	local i
+	for i in {0..255}; do
+		printf '\e[38;5;%dmcolor %d\n' "$i" "$i"
+	done
+	printf '\e[0m'
+}
+
+
+alias venv='source /home/abc/Utilities/myenv/bin/activate'
+alias files='xdg-open .'
+
+
+#termux specific
+#alias notes='cdl /data/data/com.termux/files/home/storage/shared/Documents/configuration'
+
+#------------------------------------------------------------------------------------------
+
+# custom additions
+eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
+export PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig:/usr/lib/pkgconfig
+export CHROME_EXECUTABLE=/usr/bin/google-chrome
+
+# add ssh-keys assumes ssh-agent is running
+# ssh-add -q ~/.ssh/github
+
+export PATH="$PATH:/$HOME/.local/bin:$HOME/go/bin"
+export PATH="$HOME/.bun/bin:$PATH"
+# export HOMEBREW_ASK=1
+
+for file in /home/linuxbrew/.linuxbrew/etc/bash_completion.d/*; do
+    if [[ -f "$file" ]]; then
+        # shellcheck disable=SC1090
+        source "$file"
+    fi
+done
+
+# bitwarden ssh-agent
+export SSH_AUTH_SOCK=/home/abc/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock
+

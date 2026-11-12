@@ -1,0 +1,89 @@
+---
+- name: Beszel agent
+  hosts: personal,production
+  remote_user: "{{ global_admin_user }}"
+  gather_facts: false
+  become: true
+  vars:
+    beszel_dir: /opt/beszel
+  vars_prompt:
+    - name: beszel_hub_key
+      prompt: "Beszel hub public key\n(In the hub: Add System -> copy the 'Public Key' from the dialog)\nPaste it here"
+      private: false
+  tasks:
+    - name: Get Tailscale IPv4 address
+      ansible.builtin.command: tailscale ip -4
+      register: tailscale_ip
+      changed_when: false
+      failed_when: false
+    - name: Require Tailscale to be logged in
+      ansible.builtin.assert:
+        that:
+          - tailscale_ip.rc == 0
+          - tailscale_ip.stdout | trim | length > 0
+        fail_msg: "Tailscale is not up on this host. Run 'sudo tailscale up' first."
+    - name: Check hub key looks like an SSH public key
+      ansible.builtin.assert:
+        that: "beszel_hub_key | trim is match('^ssh-')"
+        fail_msg: "That doesn't look like a public key (should start with ssh-)."
+
+    - name: Install Docker and compose
+      ansible.builtin.apt:
+        pkg:
+          - docker.io
+          - docker-compose
+          - docker-cli
+        install_recommends: true
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Enable Docker
+      ansible.builtin.systemd_service:
+        name: docker
+        state: started
+        enabled: true
+    - name: Create beszel directory
+      ansible.builtin.file:
+        path: "{{ beszel_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+    - name: Copy compose file
+      ansible.builtin.copy:
+        src: files/beszel/compose.yaml
+        dest: "{{ beszel_dir }}/compose.yaml"
+        owner: root
+        group: root
+        mode: "0644"
+    - name: Write hub key
+      ansible.builtin.copy:
+        content: "{{ beszel_hub_key | trim }}\n"
+        dest: "{{ beszel_dir }}/keys.txt"
+        owner: root
+        group: root
+        mode: "0644"
+    - name: Write .env
+      ansible.builtin.copy:
+        content: "TAILSCALE_IP={{ tailscale_ip.stdout | trim }}\n"
+        dest: "{{ beszel_dir }}/.env"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Check whether ufw is installed
+      ansible.builtin.stat:
+        path: /usr/sbin/ufw
+      register: ufw_bin
+    - name: Allow hub to reach the agent over Tailscale
+      community.general.ufw:
+        rule: allow
+        direction: in
+        interface: tailscale0
+        port: "45876"
+        proto: tcp
+      when: ufw_bin.stat.exists
+
+    - name: Start Beszel agent
+      community.docker.docker_compose_v2:
+        project_src: "{{ beszel_dir }}"
+        state: present

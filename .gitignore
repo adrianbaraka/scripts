@@ -7,3 +7,7 @@
 /services/traefik-all/certs
 services/home/update-dns.log
 services/beszel-agent/keys.txt
+ansible/group_vars/all/main.yaml
+ansible/group_vars/personal/main.yaml
+ansible/group_vars/production/main.yaml
+ansible/hosts.ini

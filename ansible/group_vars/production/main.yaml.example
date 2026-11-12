@@ -1,0 +1,3 @@
+---
+# public ssh key for prod
+public_admin_sshkey: "ssh-ed25519 AAAA... lab-key"

@@ -1,8 +1,16 @@
 [DEFAULT]
-ignoreip = 127.0.0.1/8 YOUR_IP_ADDRESS
+ignoreip = 127.0.0.1/8
+bantime = 1h
+findtime = 10m
+maxretry = 5
 
-# [sshd]
-# enabled = true
+[sshd]
+enabled = true
+bantime = 1h
+findtime = 10m
+maxretry = 3
+bantime.increment = true
+bantime.maxtime = 1w
 
 #[nginx-botsearch]
 #enabled = true

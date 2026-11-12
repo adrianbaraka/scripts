@@ -81,3 +81,14 @@
                   url: http://portainer:9000
                   env: 3
                   key: {{HOMEPAGE_VAR_PORTAINER}}
+
+- External VPS:
+      - Beszel:
+            icon: beszel.png
+            href: https://beszel.abclab.work.gd
+            description: Resource Monitoring 2
+      - Uptime Kuma:
+            icon: uptime-kuma.png
+            href: https://uptime.abclab.work.gd
+            description: Status Monitoring 2
+      

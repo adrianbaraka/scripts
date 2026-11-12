@@ -25,7 +25,7 @@ usermod -aG sudo abc
 Create a passwordless-sudo rule only if that is an intentional trade-off for this server. It grants this account unrestricted root access without asking for its password.
 
 ```bash
-visudo -f /etc/sudoers.d/00-abc-sudo.conf
+visudo -f /etc/sudoers.d/zz-abc-sudo
 ```
 
 Add this line in the editor:

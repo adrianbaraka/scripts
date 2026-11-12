@@ -1,0 +1,42 @@
+---
+- name: Initial bootstrap of a new server
+  hosts: all
+  remote_user: root
+  tasks:
+    - name: Update packages dist-upgrade
+      ansible.builtin.apt:
+        upgrade: dist
+        clean: true
+        update_cache: true
+    - name: Install essential packages
+      ansible.builtin.apt:
+        pkg:
+          - sudo
+          - curl
+          - git
+          - htop
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Create user account {{ global_admin_user }}
+      ansible.builtin.user:
+        name: "{{ global_admin_user }}"
+        shell: /bin/bash
+        create_home: true
+        state: present
+        append: true
+        groups:
+          - sudo
+    - name: Add passwordless sudo for {{ global_admin_user }}
+      community.general.sudoers:
+        name: "allow-passwordless-sudo-{{ global_admin_user }}"
+        user: "{{ global_admin_user }}"
+        commands: ALL
+        nopassword: true
+        state: present
+        validation: "required"
+    - name: Install my public ssh key for {{ global_admin_user }}
+      ansible.posix.authorized_key:
+        user: "{{ global_admin_user }}"
+        key: "{{ public_admin_sshkey }}"
+        exclusive: true
+        manage_dir: true

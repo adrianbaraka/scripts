@@ -1,0 +1,72 @@
+---
+- name: Set timezone to UTC
+  hosts: personal,production
+  remote_user: "{{ global_admin_user }}"
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Install tzdata
+      ansible.builtin.apt:
+        pkg: tzdata
+        install_recommends: false
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Set timezone to UTC
+      community.general.timezone:
+        name: UTC
+      register: tz
+    - name: Copy scripts to path
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - {src: "files/scripts/jails.sh", dest: /usr/local/bin/jails}
+
+
+# don't require sudo
+- name: All servers
+  hosts: all
+  remote_user: "{{ global_admin_user }}"
+  gather_facts: false
+  tasks:
+    - name: Create the htop config directory
+      ansible.builtin.file:
+        path: "/home/{{ global_admin_user }}/.config/htop"
+        state: directory
+        mode: "0755"
+    - name: Copy bash_func and htoprc
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        mode: "0644"
+      loop:
+        - {src: "files/bash_func", dest: "/home/{{ global_admin_user }}/.bash_func"}
+        - {src: "files/htoprc", dest: "/home/{{ global_admin_user }}/.config/htop/htoprc"}
+    - name: Add bash_func in .bashrc
+      ansible.builtin.blockinfile:
+        prepend_newline: true
+        append_newline: true
+        path: "/home/{{ global_admin_user }}/.bashrc"
+        block: |
+          if [[ -f ~/.bash_func ]]; then
+            # shellcheck disable=SC1090
+            . ~/.bash_func
+          fi
+        marker: "# {mark} bash_func ansible"
+
+# production
+- name: Production servers
+  hosts: production
+  remote_user: "{{ global_admin_user }}"
+  gather_facts: false
+  tasks:
+    - name: Set is prod environment variable for production machines in .bashrc
+      ansible.builtin.blockinfile:
+        path: "/home/{{ global_admin_user }}/.bashrc"
+        append_newline: true
+        block: |
+          export IS_PROD=true
+        marker: "# {mark} is prod ansible"
