@@ -1,0 +1,50 @@
+# Global options
+{
+	email {$EMAIL}
+}
+
+# Health check
+:8080 {
+	respond /health "OK" 200
+}
+
+# Redirect HTTP to HTTPS
+http://*.{$DOMAIN}, http://{$DOMAIN} {
+	redir https://{host}{uri} permanent
+}
+
+# Catch-all for unknown hosts and direct IP requests
+:443 {
+	respond "404 - Not Found" 404
+}
+
+# Wildcard site (cert via Cloudflare DNS-01)
+*.{$DOMAIN}, {$DOMAIN} {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+		resolvers 1.1.1.1 1.0.0.1
+	}
+
+	# Beszel
+	@beszel host beszel.{$DOMAIN}
+	handle @beszel {
+		reverse_proxy beszel:8090
+	}
+
+	# Uptime Kuma
+	@uptime host uptime.{$DOMAIN}
+	handle @uptime {
+		reverse_proxy uptime-kuma:3001
+	}
+
+	# Kavita
+	@kavita host kavita.{$DOMAIN}
+	handle @kavita {
+		reverse_proxy kavita:5000
+	}
+
+	# Any other hostname within this site
+	handle {
+		respond "404 - Not Found" 404
+	}
+}

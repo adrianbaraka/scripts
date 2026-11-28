@@ -70,19 +70,6 @@
         group: root
         mode: "0644"
 
-    - name: Check whether ufw is installed
-      ansible.builtin.stat:
-        path: /usr/sbin/ufw
-      register: ufw_bin
-    - name: Allow hub to reach the agent over Tailscale
-      community.general.ufw:
-        rule: allow
-        direction: in
-        interface: tailscale0
-        port: "45876"
-        proto: tcp
-      when: ufw_bin.stat.exists
-
     - name: Start Beszel agent
       community.docker.docker_compose_v2:
         project_src: "{{ beszel_dir }}"

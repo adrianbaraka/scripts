@@ -15,6 +15,16 @@
       community.general.timezone:
         name: UTC
       register: tz
+    - name: Configure kernel console logging
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-console-logging.conf
+        content: |
+          # Suppress warning-level kernel messages on the console
+          kernel.printk = 3 4 1 3
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Apply sysctl configuration
     - name: Copy scripts to path
       ansible.builtin.copy:
         src: "{{ item.src }}"
@@ -24,8 +34,11 @@
         mode: "0755"
       loop:
         - {src: "files/scripts/jails.sh", dest: /usr/local/bin/jails}
-
-
+  handlers:
+    - name: Apply sysctl configuration
+      ansible.builtin.command:
+        cmd: sysctl --system
+      changed_when: false
 # don't require sudo
 - name: All servers
   hosts: all
