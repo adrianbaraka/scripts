@@ -17,7 +17,14 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     networks:
-      - lab
+      lab:
+        # Lets containers on the lab network (e.g. Uptime Kuma) reach these
+        # hostnames via Caddy directly; the Tailscale IP route is blocked by ufw.
+        # Add an alias for each new lab service in the Caddyfile.
+        aliases:
+          - beszel.${DOMAIN}
+          - uptime.${DOMAIN}
+          - kavita.${DOMAIN}
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/health"]
       interval: 1m
