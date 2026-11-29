@@ -48,12 +48,6 @@ http://*.{$DOMAIN}, http://{$DOMAIN} {
 		reverse_proxy dozzle:8080
 	}
 
-	# Uptime Kuma (host network, bound to the Tailscale IP)
-	@uptime host uptime-home.{$DOMAIN}
-	handle @uptime {
-		reverse_proxy {$TAILSCALE_IP}:3001
-	}
-
 	# Portainer
 	@portainer host portainer.{$DOMAIN}
 	handle @portainer {

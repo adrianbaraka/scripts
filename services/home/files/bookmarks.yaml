@@ -1,0 +1,54 @@
+- Network & DNS:
+    - Cloudflare:
+        - icon: cloudflare.png
+          href: https://dash.cloudflare.com
+          description: DNS management
+    - Spaceship:
+        - abbr: SP
+          href: https://www.spaceship.com/application/domain-list-application/
+          description: Domain registrar
+    - Tailscale:
+        - icon: tailscale.png
+          href: https://console.tailscale.com/admin/machines
+          description: Machines
+    - Router:
+        - abbr: RT
+          href: http://192.168.100.1/
+          description: Home router admin
+
+- Monitoring & Alerts:
+    - Healthchecks.io:
+        - icon: healthchecks.png
+          href: https://healthchecks.io
+          description: Lab heartbeat
+    - Discord:
+        - icon: discord.png
+          href: https://discord.com/channels/@me
+          description: Alerts
+
+- Hosting:
+    - DediRock:
+        - abbr: DR
+          href: https://billing.dedirock.com/clientarea.php
+          description: Client area
+    - AlphaVPS:
+        - abbr: AV
+          href: https://alphavps.com/clients/clientarea.php
+          description: Client area
+
+- Status:
+    - Cloudflare:
+        - abbr: CF
+          href: https://www.cloudflarestatus.com/
+    - Tailscale:
+        - abbr: TS
+          href: https://status.tailscale.com/
+    - Healthchecks.io:
+        - abbr: HC
+          href: https://status.healthchecks.io/en/
+    - DediRock:
+        - abbr: DR
+          href: https://status.dedirock.com/
+    - AlphaVPS:
+        - abbr: AV
+          href: https://status.alphavps.com/

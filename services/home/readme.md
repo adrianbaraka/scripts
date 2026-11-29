@@ -31,7 +31,7 @@
     docker network create home
     ````
 3. Run `docker compose -f compose.apps.yaml up -d`. This starts the core apps.
-4. Run `docker compose -f compose.utils.yaml up -d`. This starts the utility stack. Uptime Kuma runs on the host network, bound to the Tailscale IP on port 3001.
+4. Run `docker compose -f compose.utils.yaml up -d`. This starts the utility stack.
 5. For beszel, add a new system in the beszel hub dashboard (host: the Tailscale IP, port: `BESZEL_LISTEN`). Copy `keys.txt.example` to `keys.txt`, paste the hub's public key (one key per line, so several hubs can connect), and run `docker compose -f compose.beszel.agent.yaml up -d`
 
 

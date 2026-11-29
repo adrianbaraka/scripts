@@ -45,15 +45,10 @@
             href: https://dozzle.{{HOMEPAGE_VAR_DOMAIN}}
             description: Container Logs
             container: dozzle
-      - Uptime Kuma (lab):
+      - Uptime Kuma:
             icon: uptime-kuma.png
             href: https://uptime.{{HOMEPAGE_VAR_DOMAIN}}
             description: Status Monitoring (lab)
-      - Uptime Kuma (home):
-            icon: uptime-kuma.png
-            href: https://uptime-home.{{HOMEPAGE_VAR_DOMAIN}}
-            description: Status Monitoring
-            container: uptime-kuma
       - portainer:
             icon: portainer.png
             href: https://portainer.{{HOMEPAGE_VAR_DOMAIN}}
