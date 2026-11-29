@@ -16,20 +16,11 @@
       - Kavita:
             icon: kavita.png
             href: https://kavita.{{HOMEPAGE_VAR_DOMAIN}}/login
-            description: Kavita is a fast, feature rich, cross-platform reading server.
-            container: kavita
+            description: Book Server (lab)
             widget:
                   type: kavita
-                  url: http://kavita:5000
+                  url: https://kavita.{{HOMEPAGE_VAR_DOMAIN}}
                   key: {{HOMEPAGE_VAR_KAVITA_API}}
-      - Tailscale:
-            icon: tailscale.png
-            description: Private WireGuard® networks made easy
-            href: https://login.tailscale.com/admin/machines
-            widget:
-                  type: tailscale
-                  deviceid: {{HOMEPAGE_VAR_TS_ID}}
-                  key: {{HOMEPAGE_VAR_TS_API_KEY}}
       - Caddy:
             icon: caddy.png
             container: caddy
@@ -42,11 +33,10 @@
       - Beszel:
             icon: beszel.png
             href: https://beszel.{{HOMEPAGE_VAR_DOMAIN}}
-            description: Resource Monitoring
-            container: beszel
+            description: Resource Monitoring (lab)
             widget:
                 type: beszel
-                url: http://beszel:8090
+                url: https://beszel.{{HOMEPAGE_VAR_DOMAIN}}
                 username: {{HOMEPAGE_VAR_BESZEL_USERNAME}}
                 password: {{HOMEPAGE_VAR_BESZEL_PASSWORD}}
                 version: 2
@@ -55,22 +45,15 @@
             href: https://dozzle.{{HOMEPAGE_VAR_DOMAIN}}
             description: Container Logs
             container: dozzle
-      - Uptime Kuma:
+      - Uptime Kuma (lab):
             icon: uptime-kuma.png
             href: https://uptime.{{HOMEPAGE_VAR_DOMAIN}}
+            description: Status Monitoring (lab)
+      - Uptime Kuma (home):
+            icon: uptime-kuma.png
+            href: https://uptime-home.{{HOMEPAGE_VAR_DOMAIN}}
             description: Status Monitoring
             container: uptime-kuma
-      - pihole:
-            icon: pi-hole.png
-            href: https://pihole.{{HOMEPAGE_VAR_DOMAIN}}/admin
-            description: DNS
-            container: pihole
-            widget:
-                type: pihole
-                url: http://pihole:80
-                version: 6
-                key: {{HOMEPAGE_VAR_PIHOLE_PASSWORD}}
-
       - portainer:
             icon: portainer.png
             href: https://portainer.{{HOMEPAGE_VAR_DOMAIN}}
@@ -81,14 +64,3 @@
                   url: http://portainer:9000
                   env: 3
                   key: {{HOMEPAGE_VAR_PORTAINER}}
-
-- External VPS:
-      - Beszel:
-            icon: beszel.png
-            href: https://beszel.abclab.work.gd
-            description: Resource Monitoring 2
-      - Uptime Kuma:
-            icon: uptime-kuma.png
-            href: https://uptime.abclab.work.gd
-            description: Status Monitoring 2
-      

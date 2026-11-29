@@ -12,6 +12,7 @@ services:
       EMAIL: ${EMAIL}
       DOMAIN: ${DOMAIN}
       CF_API_TOKEN: ${CF_API_TOKEN}
+      TAILSCALE_IP: ${TAILSCALE_IP}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -94,15 +95,18 @@ services:
     image: louislam/uptime-kuma:2.5.7-slim
     container_name: uptime-kuma
     restart: unless-stopped
+    # host network so it can monitor tailnet/LAN hosts directly;
+    # bound to the Tailscale IP only, Caddy proxies uptime.<domain>
+    network_mode: host
     environment:
       TZ: ${TZ}
       UMASK: "0022"
+      UPTIME_KUMA_HOST: ${TAILSCALE_IP}
+      UPTIME_KUMA_PORT: "3001"
     volumes:
       - uptime_kuma_data:/app/data
-    networks:
-      - lab
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3001"]
+      test: ["CMD", "curl", "-f", "http://${TAILSCALE_IP}:3001"]
       interval: 30s
       timeout: 5s
       retries: 3

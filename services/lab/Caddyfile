@@ -31,10 +31,10 @@ http://*.{$DOMAIN}, http://{$DOMAIN} {
 		reverse_proxy beszel:8090
 	}
 
-	# Uptime Kuma
+	# Uptime Kuma (host network, bound to the Tailscale IP)
 	@uptime host uptime.{$DOMAIN}
 	handle @uptime {
-		reverse_proxy uptime-kuma:3001
+		reverse_proxy {$TAILSCALE_IP}:3001
 	}
 
 	# Kavita

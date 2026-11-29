@@ -18,14 +18,11 @@ http://*.{$DOMAIN}, http://{$DOMAIN} {
     respond "404 - Not Found" 404
 }
 
-# The Wildcard Block
+# The Wildcard Block (cert via Cloudflare DNS-01)
 *.{$DOMAIN}, {$DOMAIN} {
 	tls {
-		dns dnsexit {
-			api_token {$DNS_EXIT_TOKEN}
-		}
-		dns_ttl 5m
-		resolvers 1.1.1.1 8.8.8.8
+		dns cloudflare {env.CF_API_TOKEN}
+		resolvers 1.1.1.1 1.0.0.1
 	}
 	# access logs
 	# log {
@@ -51,28 +48,10 @@ http://*.{$DOMAIN}, http://{$DOMAIN} {
 		reverse_proxy dozzle:8080
 	}
 
-	# Beszel
-	@beszel host beszel.{$DOMAIN}
-	handle @beszel {
-		reverse_proxy beszel:8090
-	}
-
-	# Uptime Kuma
-	@uptime host uptime.{$DOMAIN}
+	# Uptime Kuma (host network, bound to the Tailscale IP)
+	@uptime host uptime-home.{$DOMAIN}
 	handle @uptime {
-		reverse_proxy ts-uptime-kuma:3001
-	}
-
-	# Pi-hole
-	@pihole host pihole.{$DOMAIN}
-	handle @pihole {
-		reverse_proxy pihole:80
-	}
-
-	# Kavita
-	@kavita host kavita.{$DOMAIN}
-	handle @kavita {
-		reverse_proxy kavita:5000
+		reverse_proxy {$TAILSCALE_IP}:3001
 	}
 
 	# Portainer
@@ -85,5 +64,7 @@ http://*.{$DOMAIN}, http://{$DOMAIN} {
 	# handle 
 
 	# Any other path or hostname within this site
-    respond "404 - Not Found" 404
+	handle {
+		respond "404 - Not Found" 404
+	}
 }

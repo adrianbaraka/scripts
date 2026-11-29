@@ -25,28 +25,8 @@ services:
     group_add:
       - "992" #`getent group render`
     cpuset: "0,2"
-  kavita:
-    image: jvmilazz0/kavita:0.9.1
-    container_name: kavita
-    volumes:
-      - "${KAVITA_DATA}:/books"
-      - "${KAVITA_CONFIG}:/kavita/config"
-    environment:
-      - TZ=${TZ}
-    ports:
-      - "${KAVITA_PORT}:5000"
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
-      interval: 1m
-      timeout: 30s
-      retries: 3
-      start_period: 30s
-    networks:
-      - home
-
   caddy:
-    image: adrianbaraka/caddy-dnsexit:2.11.2
+    image: ghcr.io/adrianbaraka/caddy-cloudflare:2.11.9
     container_name: caddy
     restart: unless-stopped
     cap_add:
@@ -59,7 +39,8 @@ services:
     environment:
       CADDY_ADMIN: "0.0.0.0:2019"
       TZ: ${TZ}
-      DNS_EXIT_TOKEN: ${DNS_EXIT_TOKEN}
+      CF_API_TOKEN: ${CF_API_TOKEN}
+      TAILSCALE_IP: ${TAILSCALE_IP}
       DOMAIN: ${DOMAIN}
       EMAIL: ${EMAIL}
     volumes:
@@ -68,7 +49,7 @@ services:
       - ${CADDY_CONFIG}:/config
     healthcheck:
       # create an endpoint in caddyfile
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/health"]
       interval: 1m
       timeout: 30s
       retries: 3

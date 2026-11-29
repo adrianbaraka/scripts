@@ -1,30 +1,4 @@
 services:
-    pihole:
-        container_name: pihole
-        image: pihole/pihole:2026.10.0
-        ports:
-            - "127.0.0.1:53:53/tcp"
-            - "127.0.0.1:53:53/udp"
-        environment:
-            TZ: ${TZ}
-            FTLCONF_webserver_api_password: "${PIHOLE_PASSWORD}"
-            FTLCONF_dns_listeningMode: "ALL"
-            # FTLCONF_misc_dnsmasq_lines: |-
-            #     address=/${DOMAIN}/${TAILSCALE_IP}
-            #FTLCONF_dns_hosts: "${CUSTOM_DNS}"
-        volumes:
-            - "${PIHOLE_DATA}:/etc/pihole"
-        cap_add:
-            - NET_ADMIN
-        restart: unless-stopped
-        networks:
-            - home
-        healthcheck:
-            test: ["CMD", "pihole", "status"]
-            interval: 1m
-            timeout: 30s
-            retries: 3
-            start_period: 30s
     dozzle:
         image: amir20/dozzle:v11.3.5
         container_name: dozzle
@@ -52,57 +26,22 @@ services:
             # Uncomment to enable authentication. See https://dozzle.dev/guide/authentication
             #- DOZZLE_AUTH_PROVIDER=simple
 
-    beszel:
-        image: henrygd/beszel:0.21.1
-        container_name: beszel
-        restart: unless-stopped
-        environment:
-            APP_URL: "http://${TAILSCALE_IP}:8090"
-        ports:
-            - ${BESZEL_PORT}:8090
-        volumes:
-            - ${BESZEL_DATA}:/beszel_data
-            - beszel_socket:/beszel_socket
-        networks:
-            - home
-        healthcheck:
-            test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
-            interval: 2m
-            timeout: 30s
-            retries: 3
-            start_period: 30s
-
-    ts-uptime-kuma:
-        image: tailscale/tailscale:v1.102.2
-        container_name: ts-uptime-kuma
-        hostname: uptime-kuma
-        environment:
-            - TS_AUTHKEY=${TS_AUTHKEY}
-            - TS_STATE_DIR=/var/lib/tailscale
-        volumes:
-            - ${TS_UK_STATE}:/var/lib/tailscale
-            - /dev/net/tun:/dev/net/tun
-        cap_add:
-            - NET_ADMIN
-            - NET_RAW
-        restart: unless-stopped
-        networks:
-            - home
-
     uptime-kuma:
         image: louislam/uptime-kuma:2.5.7-slim
         container_name: uptime-kuma
         restart: unless-stopped
-        # ports:
-        #     - "${UK_PORT}:3001"
+        # host network so it can monitor tailnet/LAN hosts directly;
+        # bound to the Tailscale IP only, Caddy proxies uptime-home.<domain>
+        network_mode: host
         volumes:
             - ${UK_DATA}:/app/data
-        network_mode: "service:ts-uptime-kuma"
         environment:
             - TZ=${TZ}
             - UMASK=0022
+            - UPTIME_KUMA_HOST=${TAILSCALE_IP}
+            - UPTIME_KUMA_PORT=3001
         healthcheck:
-            test: ["CMD", "curl", "-f", "http://localhost:3001"]
+            test: ["CMD", "curl", "-f", "http://${TAILSCALE_IP}:3001"]
             interval: 30s
             retries: 3
             start_period: 10s
@@ -112,8 +51,6 @@ services:
             options:
                 max-size: "10m"
                 max-file: "3"
-        depends_on:
-            - ts-uptime-kuma
 
     homepage:
         image: ghcr.io/gethomepage/homepage:v2.7.0
@@ -122,7 +59,6 @@ services:
             - HOMEPAGE_VAR_JELLYFIN_API_KEY=${JELLYFIN_API_KEY}
             - HOMEPAGE_VAR_BESZEL_USERNAME=${BESZEL_USERNAME}
             - HOMEPAGE_VAR_BESZEL_PASSWORD=${BESZEL_PASSWORD}
-            - HOMEPAGE_VAR_PIHOLE_PASSWORD=${PIHOLE_PASSWORD}
             - HOMEPAGE_VAR_KAVITA_API=${HOMEPAGE_VAR_KAVITA_API}
             - HOMEPAGE_VAR_TS_API_KEY=${HOMEPAGE_VAR_TS_API_KEY}
             - HOMEPAGE_VAR_PORTAINER=${HOMEPAGE_VAR_PORTAINER}
@@ -172,8 +108,5 @@ networks:
         external: true
 
 volumes:
-    caddy_config:
-    piholeData:
     dozzle_data:
-    beszel_socket:
     portainer_data:

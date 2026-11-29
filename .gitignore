@@ -5,8 +5,8 @@
 /services/scrutiny/config
 /services/scrutiny/influxdb
 /services/traefik-all/certs
-services/home/update-dns.log
 services/beszel-agent/keys.txt
+services/home/keys.txt
 ansible/group_vars/all/main.yaml
 ansible/group_vars/personal/main.yaml
 ansible/group_vars/production/main.yaml
