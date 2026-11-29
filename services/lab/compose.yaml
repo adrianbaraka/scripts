@@ -46,6 +46,10 @@ services:
     environment:
       TZ: ${TZ}
       APP_URL: "https://beszel.${DOMAIN}"
+      # Dead man's switch: the hub pings Healthchecks.io every interval.
+      # If the box, Docker or the hub goes down, the pings stop and it alerts.
+      HEARTBEAT_URL: ${HEARTBEAT_URL:?set HEARTBEAT_URL in .env}
+      HEARTBEAT_INTERVAL: ${HEARTBEAT_INTERVAL:-300}
     volumes:
       - beszel_data:/beszel_data
       - beszel_socket:/beszel_socket
@@ -144,43 +148,6 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-    security_opt:
-      - no-new-privileges:true
-
-  # Dead man's switch: pings Healthchecks.io every HC_PERIOD seconds while
-  # Caddy is healthy; sends /fail when it isn't. If the box, Docker or this
-  # stack goes down the pings stop and Healthchecks.io alerts.
-  heartbeat:
-    image: curlimages/curl:8.17.0
-    container_name: heartbeat
-    restart: unless-stopped
-    depends_on:
-      - caddy
-    environment:
-      HC_PING_URL: ${HC_PING_URL:?set HC_PING_URL in .env}
-      HC_PERIOD: ${HC_PERIOD:-300}
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        while true; do
-          if curl -fsS -m 10 --retry 3 --retry-connrefused --retry-delay 5 -o /dev/null http://caddy:8080/health; then
-            curl -fsS -m 10 --retry 3 -o /dev/null "$$HC_PING_URL" || echo "ping failed"
-          else
-            echo "caddy health check failed"
-            curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "caddy health check failed" "$$HC_PING_URL/fail" || echo "fail ping failed"
-          fi
-          sleep "$$HC_PERIOD"
-        done
-    networks:
-      - lab
-    logging:
-      driver: json-file
-      options:
-        max-size: "1m"
-        max-file: "2"
-    read_only: true
-    cap_drop:
-      - ALL
     security_opt:
       - no-new-privileges:true
 
