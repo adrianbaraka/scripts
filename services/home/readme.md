@@ -10,7 +10,7 @@
 - Optionally setup tailscale and a domain name.
 
 ### DNS
-- The lab and home boxes share one domain (`DOMAIN=baraka.casa` in both `.env` files). In Cloudflare, all records are **DNS only** (grey cloud):
+- The lab and home boxes share one domain (in both `.env` files). In Cloudflare, all records are **DNS only** (grey cloud):
 
     | Type | Name | Points to |
     |---|---|---|
