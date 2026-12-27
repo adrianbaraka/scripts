@@ -40,7 +40,7 @@ services:
       - no-new-privileges:true
 
   beszel:
-    image: henrygd/beszel:0.21.1
+    image: henrygd/beszel:0.21.2
     container_name: beszel
     restart: unless-stopped
     environment:
@@ -72,7 +72,7 @@ services:
   # Local agent: the hub reaches it over the shared unix socket.
   # In the hub, add a system with host/IP: /beszel_socket/beszel.sock
   beszel-agent:
-    image: henrygd/beszel-agent:0.21.1
+    image: henrygd/beszel-agent:0.21.2
     container_name: beszel-agent
     restart: unless-stopped
     network_mode: host
@@ -102,7 +102,7 @@ services:
       - no-new-privileges:true
 
   uptime-kuma:
-    image: louislam/uptime-kuma:2.5.7-slim
+    image: louislam/uptime-kuma:2.5.13-slim
     container_name: uptime-kuma
     restart: unless-stopped
     environment:
@@ -127,7 +127,7 @@ services:
       - no-new-privileges:true
 
   kavita:
-    image: jvmilazz0/kavita:0.9.1
+    image: jvmilazz0/kavita:0.9.2
     container_name: kavita
     restart: unless-stopped
     environment:

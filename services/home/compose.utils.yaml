@@ -1,6 +1,6 @@
 services:
     dozzle:
-        image: amir20/dozzle:v11.3.5
+        image: amir20/dozzle:v11.6.7
         container_name: dozzle
         volumes:
             - /var/run/docker.sock:/var/run/docker.sock
@@ -27,7 +27,7 @@ services:
             #- DOZZLE_AUTH_PROVIDER=simple
 
     homepage:
-        image: ghcr.io/gethomepage/homepage:v2.7.0
+        image: ghcr.io/gethomepage/homepage:v2.11.0
         container_name: homepage
         environment:
             - HOMEPAGE_VAR_JELLYFIN_API_KEY=${JELLYFIN_API_KEY}
